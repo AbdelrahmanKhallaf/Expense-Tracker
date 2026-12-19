@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExpenseTracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link id="bootstrapCss" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top py-3">
+    <div class="container-xl">
+      <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-dark m-0" href="#">
+        <span class="brand-mark">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+          </svg>
+        </span>
+        <span data-i18n="brandName">ExpenseTracker</span>
+      </a>
+
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <div class="btn-group btn-group-sm" role="group" aria-label="Currency switcher">
+          <button type="button" id="currUsdBtn" class="btn btn-dark active" data-curr="USD">USD ($)</button>
+          <button type="button" id="currEgpBtn" class="btn btn-outline-secondary" data-curr="EGP">EGP (ج.م)</button>
+        </div>
+
+        <div class="btn-group btn-group-sm" role="group" aria-label="Language switcher">
+          <button type="button" id="langEnBtn" class="btn btn-dark active" data-lang="en">EN</button>
+          <button type="button" id="langArBtn" class="btn btn-outline-secondary" data-lang="ar">عربي</button>
+        </div>
+
+        <button type="button" id="exportCsvBtn" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="exportCsv">Export CSV</span>
+        </button>
+
+        <button type="button" id="addTxNavBtn" class="btn btn-dark btn-sm d-inline-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#transactionModal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span data-i18n="addTransaction">Add Transaction</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container-xl py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+      <div>
+        <h1 class="h4 fw-bold text-dark mb-1" data-i18n="overviewTitle">Financial Overview</h1>
+        <p class="text-muted small mb-0" data-i18n="overviewSubtitle">Track your income, daily expenses, and monthly budget limit.</p>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <label for="periodFilter" class="text-muted small fw-medium mb-0 text-nowrap" data-i18n="periodLabel">Period:</label>
+        <input type="month" id="periodFilter" class="form-control form-control-sm bg-white" style="width: 165px;" />
+        <button type="button" id="resetPeriodBtn" class="btn btn-link btn-sm text-decoration-none text-secondary px-2" data-i18n="allTimeBtn">All Time</button>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card kpi-card h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="kpi-label" data-i18n="totalBalanceLabel">Total Balance</span>
+              <span class="kpi-icon bg-slate-100 text-dark">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+              </span>
+            </div>
+            <div class="kpi-value" id="totalBalance">$0.00</div>
+            <div class="kpi-subtext" id="balanceStatus">Net available funds</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card kpi-card h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="kpi-label" data-i18n="totalIncomeLabel">Total Income</span>
+              <span class="kpi-icon bg-emerald-50 text-emerald">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+              </span>
+            </div>
+            <div class="kpi-value text-emerald" id="totalIncome">$0.00</div>
+            <div class="kpi-subtext" id="incomeCount">0 entries</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card kpi-card h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="kpi-label" data-i18n="totalExpensesLabel">Total Expenses</span>
+              <span class="kpi-icon bg-rose-50 text-rose">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></svg>
+              </span>
+            </div>
+            <div class="kpi-value text-rose" id="totalExpense">$0.00</div>
+            <div class="kpi-subtext" id="expenseCount">0 entries</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card kpi-card h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="kpi-label" data-i18n="monthlyBudgetLabel">Monthly Budget</span>
+              <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-medium" data-bs-toggle="modal" data-bs-target="#budgetModal" data-i18n="editBtn">Edit</button>
+            </div>
+            <div class="kpi-value" id="monthlyBudgetDisplay">$3,000.00</div>
+            <div class="progress mt-2 mb-1" style="height: 7px;">
+              <div id="budgetProgressBar" class="progress-bar bg-dark" role="progressbar" style="width: 0%"></div>
+            </div>
+            <div class="kpi-subtext" id="budgetUsageText">0% used</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-12 col-lg-8">
+        <div class="card h-100">
+          <div class="card-header bg-white border-bottom py-3">
+            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-2 mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <h2 class="h6 fw-bold mb-0" data-i18n="recentTransactionsTitle">Recent Transactions</h2>
+                <span class="badge rounded-pill text-bg-light border text-secondary" id="txCountBadge">0</span>
+              </div>
+              <div class="btn-group btn-group-sm" role="group" aria-label="Type filter">
+                <input type="radio" class="btn-check" name="typeFilterRadio" id="filterAll" value="all" checked>
+                <label class="btn btn-outline-secondary" for="filterAll" data-i18n="filterAll">All</label>
+
+                <input type="radio" class="btn-check" name="typeFilterRadio" id="filterIncome" value="income">
+                <label class="btn btn-outline-secondary" for="filterIncome" data-i18n="filterIncome">Income</label>
+
+                <input type="radio" class="btn-check" name="typeFilterRadio" id="filterExpense" value="expense">
+                <label class="btn btn-outline-secondary" for="filterExpense" data-i18n="filterExpenses">Expenses</label>
+              </div>
+            </div>
+
+            <div class="row g-2">
+              <div class="col-12 col-sm-7">
+                <input type="text" id="searchInput" class="form-control form-control-sm" data-i18n-placeholder="searchPlaceholder" placeholder="Search by title or notes..." />
+              </div>
+              <div class="col-12 col-sm-5">
+                <select id="categoryFilter" class="form-select form-select-sm">
+                  <option value="all">All Categories</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th class="ps-3" data-i18n="thTransaction">Transaction</th>
+                    <th data-i18n="thCategory">Category</th>
+                    <th data-i18n="thDate">Date</th>
+                    <th class="text-end" data-i18n="thAmount">Amount</th>
+                    <th class="text-end pe-3" style="width: 95px;" data-i18n="thActions">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="transactionsBody"></tbody>
+              </table>
+            </div>
+
+            <div id="emptyState" class="text-center py-5 px-3 d-none">
+              <div class="empty-circle mx-auto mb-3">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+              </div>
+              <h3 class="h6 fw-semibold text-dark mb-1" data-i18n="emptyTitle">No transactions found</h3>
+              <p class="text-muted small mb-3" data-i18n="emptySubtitle">Add your first income or expense entry to start tracking.</p>
+              <button type="button" class="btn btn-dark btn-sm" data-bs-toggle="modal" data-bs-target="#transactionModal" data-i18n="addTransactionPlus">
+                + Add Transaction
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <div class="d-flex flex-column gap-4">
+          <div class="card">
+            <div class="card-header bg-white border-bottom py-3">
+              <h2 class="h6 fw-bold mb-0" data-i18n="spendingByCategoryTitle">Spending by Category</h2>
+            </div>
+            <div class="card-body" id="categoryBreakdown">
+              <p class="text-muted small text-center my-3" data-i18n="noExpenseData">No expense data for this period.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header bg-white border-bottom py-3">
+              <h2 class="h6 fw-bold mb-0" data-i18n="quickEntryTitle">Quick Entry</h2>
+            </div>
+            <div class="card-body">
+              <form id="quickForm">
+                <div class="btn-group w-100 mb-3" role="group">
+                  <input type="radio" class="btn-check" name="quickType" id="qExpense" value="expense" checked>
+                  <label class="btn btn-outline-danger btn-sm fw-medium" for="qExpense" data-i18n="typeExpense">Expense</label>
+
+                  <input type="radio" class="btn-check" name="quickType" id="qIncome" value="income">
+                  <label class="btn btn-outline-success btn-sm fw-medium" for="qIncome" data-i18n="typeIncome">Income</label>
+                </div>
+
+                <div class="mb-2">
+                  <input type="text" id="qTitle" class="form-control form-control-sm" data-i18n-placeholder="quickTitlePlaceholder" placeholder="Description (e.g. Groceries, Salary)" required>
+                </div>
+
+                <div class="row g-2 mb-2">
+                  <div class="col-6">
+                    <input type="number" id="qAmount" class="form-control form-control-sm" step="0.01" min="0.01" data-i18n-placeholder="amountPlaceholder" placeholder="Amount" required>
+                  </div>
+                  <div class="col-6">
+                    <input type="date" id="qDate" class="form-control form-control-sm" required>
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <select id="qCategory" class="form-select form-select-sm" required></select>
+                </div>
+
+                <button type="submit" class="btn btn-dark btn-sm w-100 fw-medium" data-i18n="saveEntryBtn">Save Entry</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body d-flex justify-content-between align-items-center py-2 px-3">
+              <span class="text-muted small" data-i18n="localStorageLabel">Local Storage Data</span>
+              <button type="button" id="clearAllBtn" class="btn btn-link btn-sm text-danger text-decoration-none p-0" data-i18n="clearAllBtn">Clear All</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="modal fade" id="transactionModal" tabindex="-1" aria-labelledby="transactionModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title h6 fw-bold" id="transactionModalLabel" data-i18n="newTransactionModalTitle">New Transaction</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="modalTransactionForm">
+          <div class="modal-body">
+            <input type="hidden" id="editTxId" />
+
+            <div class="btn-group w-100 mb-3" role="group">
+              <input type="radio" class="btn-check" name="modalType" id="mExpense" value="expense" checked>
+              <label class="btn btn-outline-danger fw-medium" for="mExpense" data-i18n="typeExpense">Expense</label>
+
+              <input type="radio" class="btn-check" name="modalType" id="mIncome" value="income">
+              <label class="btn btn-outline-success fw-medium" for="mIncome" data-i18n="typeIncome">Income</label>
+            </div>
+
+            <div class="mb-3">
+              <label for="mTitle" class="form-label small fw-medium" data-i18n="descriptionLabel">Description</label>
+              <input type="text" id="mTitle" class="form-control" data-i18n-placeholder="modalTitlePlaceholder" placeholder="e.g. Monthly Rent, Freelance Payment" required />
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <label for="mAmount" class="form-label small fw-medium" data-i18n="amountLabel">Amount</label>
+                <input type="number" id="mAmount" class="form-control" step="0.01" min="0.01" placeholder="0.00" required />
+              </div>
+              <div class="col-6">
+                <label for="mDate" class="form-label small fw-medium" data-i18n="dateLabel">Date</label>
+                <input type="date" id="mDate" class="form-control" required />
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="mCategory" class="form-label small fw-medium" data-i18n="categoryLabel">Category</label>
+              <select id="mCategory" class="form-select" required></select>
+            </div>
+
+            <div class="mb-1">
+              <label for="mNotes" class="form-label small fw-medium" data-i18n="notesLabel">Notes (optional)</label>
+              <input type="text" id="mNotes" class="form-control" data-i18n-placeholder="notesPlaceholder" placeholder="Additional details..." />
+            </div>
+          </div>
+          <div class="modal-footer border-top">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal" data-i18n="cancelBtn">Cancel</button>
+            <button type="submit" id="modalSubmitBtn" class="btn btn-dark btn-sm px-3" data-i18n="saveTransactionBtn">Save Transaction</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="budgetModal" tabindex="-1" aria-labelledby="budgetModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header border-bottom">
+          <h5 class="modal-title h6 fw-bold" id="budgetModalLabel" data-i18n="budgetModalTitle">Monthly Budget Limit</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <label for="budgetInput" class="form-label small text-muted" data-i18n="budgetModalHint">Set your target monthly spending cap</label>
+          <input type="number" id="budgetInput" class="form-control" min="1" step="50" placeholder="3000" />
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal" data-i18n="cancelBtn">Cancel</button>
+          <button type="button" id="saveBudgetBtn" class="btn btn-dark btn-sm" data-i18n="saveBudgetBtn">Save Budget</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="liveToast" class="toast align-items-center text-bg-dark border-0" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="d-flex">
+        <div class="toast-body small" id="toastMessage">Saved.</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
